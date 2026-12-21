@@ -115,3 +115,20 @@ function ending(smart) {
 }
 
 showPrologue();
+// --- ADD-ON: BUTTERFLY EFFECT PATH TRACKER (NO ERASING NEEDED) ---
+let butterflyLog = [];
+const originalSetScene = setScene;
+
+setScene = function(title, text, btns, note = "") {
+  if (note) butterflyLog.push(note);
+  if (title.startsWith("Epilogue:") || title.startsWith("POST-CREDITS:")) {
+    let items = butterflyLog.length
+      ? butterflyLog.map(n => `<li>🦋 ${n}</li>`).join("")
+      : "<li>No major Butterfly Effects triggered.</li>";
+    text += `<div style="margin-top:18px;padding:12px;background:#111;border-left:3px solid #88c0d0;border-radius:4px;">
+               <strong style="color:#88c0d0;">Your Butterfly Effect Path:</strong>
+               <ul style="margin:8px 0 0 18px;color:#ccc;line-height:1.6;">${items}</ul>
+             </div>`;
+  }
+  originalSetScene(title, text, btns, note);
+};
