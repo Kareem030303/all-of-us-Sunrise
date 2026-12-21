@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>All Of Us</title>
+    <style>
+      body { background: #0d0d0d; color: #f0f0f0; font-family: sans-serif; padding: 30px; max-width: 720px; margin: auto; }
+      h1 { color: #e63946; text-transform: uppercase; margin-bottom: 5px; }
+      .subtitle { color: #888; margin-top: 0; font-style: italic; }
+      #roster-bar { display: flex; flex-wrap: wrap; gap: 8px; background: #181818; padding: 12px; border-radius: 6px; margin: 20px 0; }
+      .char-badge { padding: 5px 10px; border-radius: 4px; font-size: 13px; font-weight: bold; }
+      .alive { background: #1b4332; color: #95d5b2; }
+      .dead { background: #4a0e12; color: #ff8fa3; text-decoration: line-through; }
+      #game-box { background: #161616; padding: 25px; border-radius: 8px; border: 1px solid #2a2a2a; }
+      button { background: #9b111e; color: #fff; border: none; padding: 12px 18px; margin: 12px 8px 0 0; cursor: pointer; font-size: 15px; border-radius: 5px; font-weight: bold; }
+      button:hover { background: #c1121f; }
+      #timer-display { color: #ffb703; font-weight: bold; margin-top: 15px; }
+      #dont-move-zone { display: none; background: #222; border: 2px solid #88c0d0; padding: 18px; margin-top: 15px; border-radius: 6px; text-align: center; color: #88c0d0; font-weight: bold; }
+      #butterfly { color: #88c0d0; font-style: italic; margin-top: 20px; }
+    </style>
+  </head>
+  <body>
+    <h1>All Of Us</h1>
+    <p class="subtitle">Truth or Consequences, New Mexico — Survive until sunrise.</p>
+    <div id="roster-bar">
+      <span id="status-Michael" class="char-badge alive">Michael: ALIVE</span>
+      <span id="status-Jonah" class="char-badge alive">Jonah: ALIVE</span>
+      <span id="status-Mickey" class="char-badge alive">Mickey: ALIVE</span>
+      <span id="status-Chase" class="char-badge alive">Chase: ALIVE</span>
+      <span id="status-Mikayla" class="char-badge alive">Mikayla: ALIVE</span>
+      <span id="status-Jayla" class="char-badge alive">Jayla: ALIVE</span>
+      <span id="status-Emma" class="char-badge alive">Emma: ALIVE</span>
+    </div>
+    <div id="game-box">
+      <h2 id="scene-title">Loading...</h2>
+      <div id="story-text"></div>
+      <div id="timer-display"></div>
+      <div id="dont-move-zone"></div>
+      <div id="choices"></div>
+      <p id="butterfly"></p>
+    </div>
+    <script src="story.js"></script>
+  </body>
+</html>
