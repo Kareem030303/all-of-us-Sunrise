@@ -178,3 +178,154 @@
     </script>
   </body>
 </html>
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>All Of Us</title>
+    <style>
+      body { background-color: #0d0d0d; color: #f0f0f0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; max-width: 720px; margin: auto; }
+      h1 { color: #e63946; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px; }
+      .subtitle { color: #888; margin-top: 0; margin-bottom: 20px; font-style: italic; }
+      
+      /* Survivor Status Bar */
+      #roster-bar { display: flex; flex-wrap: wrap; gap: 8px; background: #181818; padding: 12px; border-radius: 6px; border: 1px solid #333; margin-bottom: 25px; }
+      .char-badge { padding: 5px 10px; border-radius: 4px; font-size: 13px; font-weight: bold; }
+      .alive { background: #1b4332; color: #95d5b2; border: 1px solid #2d6a4f; }
+      .dead { background: #4a0e12; color: #ff8fa3; border: 1px solid #800f2f; text-decoration: line-through; }
+
+      /* Story Card */
+      #game-box { background: #161616; padding: 25px; border-radius: 8px; border: 1px solid #2a2a2a; }
+      .cast-list { line-height: 1.7; color: #ccc; padding-left: 20px; }
+      .cast-list strong { color: #fff; }
+      button { background: #9b111e; color: white; border: none; padding: 12px 20px; margin: 12px 10px 0 0; cursor: pointer; font-size: 15px; border-radius: 5px; font-weight: bold; }
+      button:hover { background: #c1121f; }
+      #timer-display { color: #ffb703; font-weight: bold; font-size: 16px; margin-top: 15px; }
+      #butterfly { color: #88c0d0; font-style: italic; margin-top: 20px; min-height: 22px; }
+    </style>
+  </head>
+  <body>
+    <h1>All Of Us</h1>
+    <p class="subtitle">Truth or Consequences, New Mexico — Survive until sunrise.</p>
+
+    <!-- Live 7-Character Status Tracker -->
+    <div id="roster-bar">
+      <span id="status-Michael" class="char-badge alive">Michael: ALIVE</span>
+      <span id="status-Jonah" class="char-badge alive">Jonah: ALIVE</span>
+      <span id="status-Mickey" class="char-badge alive">Mickey: ALIVE</span>
+      <span id="status-Chase" class="char-badge alive">Chase: ALIVE</span>
+      <span id="status-Mikayla" class="char-badge alive">Mikayla: ALIVE</span>
+      <span id="status-Jayla" class="char-badge alive">Jayla: ALIVE</span>
+      <span id="status-Emma" class="char-badge alive">Emma: ALIVE</span>
+    </div>
+
+    <div id="game-box">
+      <h2 id="scene-title">Prologue: Truth or Consequences</h2>
+      <div id="story-text">
+        <p>Seven friends are stranded near an abandoned hot-springs resort in Truth or Consequences, New Mexico—hunted by an unnatural hybrid (50% human, 25% tiger, 25% monkey) built with human organs and human-like limbs, moving with monkey agility and blinding tiger speed and predatory instincts.</p>
+        <ul class="cast-list">
+          <li><strong>Michael:</strong> The smart strategist—hard to kill, always thinking two steps ahead.</li>
+          <li><strong>Jonah:</strong> Michael's little brother—the prankster who cracks jokes under pressure.</li>
+          <li><strong>Mickey:</strong> Flashy dresser and fearless fighter whose dad trained him in the Army.</li>
+          <li><strong>Chase:</strong> Sweet, selfless, and hates fighting—always puts others first.</li>
+          <li><strong>Mikayla:</strong> Karate black belt who taught Mickey how to fight when they were kids.</li>
+          <li><strong>Jayla:</strong> Mikayla's younger sister—quiet, book-smart, naive, and trusting.</li>
+          <li><strong>Emma:</strong> Thinks she's always right, assumes everyone wants her, and shuts guys down before they even speak.</li>
+        </ul>
+      </div>
+      
+      <div id="timer-display"></div>
+      <div id="choices">
+        <button onclick="startChapter1()">Start Chapter 1</button>
+      </div>
+
+      <p id="butterfly"></p>
+    </div>
+
+    <script>
+      // Character Survival States
+      let alive = {
+        Michael: true,
+        Jonah: true,
+        Mickey: true,
+        Chase: true,
+        Mikayla: true,
+        Jayla: true,
+        Emma: true
+      };
+
+      // Butterfly Effect Flags
+      let mickeyAndMikaylaTeamedUp = false;
+      let qteTimer = null;
+
+      function killCharacter(name) {
+        alive[name] = false;
+        let badge = document.getElementById("status-" + name);
+        badge.className = "char-badge dead";
+        badge.innerText = name + ": DECEASED";
+      }
+
+      function clearTimer() {
+        if (qteTimer) {
+          clearInterval(qteTimer);
+          qteTimer = null;
+        }
+        document.getElementById("timer-display").innerText = "";
+      }
+
+      function startChapter1() {
+        document.getElementById("scene-title").innerText = "Chapter 1: Desert Blackout";
+        document.getElementById("story-text").innerText = "Night falls over Truth or Consequences. Jonah starts joking that the claw marks on the bathhouse roof are a prank, while Emma rolls her eyes and insists she knows a shortcut back to the highway without anyone's help. Suddenly, a disturbingly human-shaped silhouette with monkey-like agility scrambles across the rafters above Jayla, breathing heavily as its human lungs strain in the dry desert air. What does Mikayla do?";
+        document.getElementById("choices").innerHTML = `
+          <button onclick="teamWithMickey()">Signal Mickey for backup & reach Jayla</button>
+          <button onclick="goAlone()">Sprint alone to pull Jayla out</button>
+        `;
+      }
+
+      function teamWithMickey() {
+        mickeyAndMikaylaTeamedUp = true;
+        document.getElementById("butterfly").innerText = "🦋 Butterfly Effect Updated: Mikayla and Mickey stayed together.";
+        goToChapter2();
+      }
+
+      function goAlone() {
+        mickeyAndMikaylaTeamedUp = false;
+        document.getElementById("butterfly").innerText = "🦋 Butterfly Effect Updated: Mikayla separated from Mickey.";
+        goToChapter2();
+      }
+
+      function goToChapter2() {
+        document.getElementById("scene-title").innerText = "Chapter 2: Ambush from Above";
+        document.getElementById("story-text").innerText = "Jayla hears a voice mimicking Michael calling her name from the dark hallway. Trusting it, she steps forward—just as the hybrid drops from the ceiling on human-like limbs, lunging forward with blinding tiger speed!";
+        
+        let timeLeft = 5;
+        document.getElementById("timer-display").innerText = "⏱️ REACT FAST: " + timeLeft + "s left!";
+        document.getElementById("choices").innerHTML = `
+          <button onclick="resolveAmbush()">COUNTER ATTACK!</button>
+        `;
+
+        qteTimer = setInterval(() => {
+          timeLeft--;
+          if (timeLeft > 0) {
+            document.getElementById("timer-display").innerText = "⏱️ REACT FAST: " + timeLeft + "s left!";
+          } else {
+            clearTimer();
+            killCharacter("Jayla");
+            document.getElementById("story-text").innerText = "TOO SLOW! Moving with unnatural tiger speed on human limbs, the hybrid strikes before anyone can react—Jayla doesn't make it.";
+            document.getElementById("choices").innerHTML = `<button onclick="location.reload()">Play Again</button>`;
+          }
+        }, 1000);
+      }
+
+      function resolveAmbush() {
+        clearTimer();
+        if (mickeyAndMikaylaTeamedUp) {
+          document.getElementById("story-text").innerText = "SURVIVED: Mickey intercepts the hybrid's lunge with Army-trained precision while Mikayla lands a black-belt strike—forcing the creature to scramble up the walls and saving Jayla!";
+        } else {
+          killCharacter("Jayla");
+          document.getElementById("story-text").innerText = "TRAGEDY: Mikayla lands a sharp black-belt kick, but alone against tiger-level speed and monkey agility, she gets knocked back before she can save Jayla.";
+        }
+        document.getElementById("choices").innerHTML = `<button onclick="location.reload()">Play Again</button>`;
+      }
+    </script>
+  </body>
+</html>
