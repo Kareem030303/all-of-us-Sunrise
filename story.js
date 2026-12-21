@@ -166,3 +166,171 @@ setInterval(() => {
     setTimeout(() => playTone(55, "sine", 0.2, 0.25), 160);
   }
 }, 900);
+// --- ACT II EXPANSION: CHAPTERS 7–10 (ALL SURVIVING CORE 7 PLAYABLE) ---
+let act2Queue = [], act2Notes = [], act2NextFn = null;
+
+function runGroupTurn(title, intro, actions, nextChapterFn) {
+  act2Notes = []; act2NextFn = nextChapterFn;
+  act2Queue = Object.keys(actions).filter(name => alive[name]);
+  if (!act2Queue.length) { nextChapterFn(); return; }
+  showNextCharacterTurn(title, intro, actions);
+}
+
+function showNextCharacterTurn(title, intro, actions) {
+  if (!act2Queue.length) {
+    setScene(title + " — Recap", `<p>${act2Notes.join("<br>")}</p>`,
+      `<button onclick="act2NextFn()">Continue</button>`);
+    return;
+  }
+  let name = act2Queue.shift();
+  let opts = actions[name];
+  let btns = opts.map((o, i) => `<button onclick="pickAct2(${i})">${o.label}</button>`).join("");
+  window._curOpts = opts; window._curTitle = title; window._curIntro = intro; window._curActions = actions; window._curName = name;
+  setScene(`${title} — ${name}'s Turn`, `<p>${intro}</p><p><strong>What does ${name} do?</strong></p>`, btns);
+}
+
+function pickAct2(idx) {
+  let chosen = window._curOpts[idx];
+  if (chosen.die) kill(window._curName);
+  act2Notes.push(`<strong>${window._curName}:</strong> ${chosen.result}`);
+  if (chosen.note) butterflyLog.push(chosen.note);
+  showNextCharacterTurn(window._curTitle, window._curIntro, window._curActions);
+}
+
+// CHAPTER 7
+function ch7() {
+  runGroupTurn("Chapter 7: The Underground Lab",
+    "Beneath the Truth or Consequences hot springs, the survivors discover the secret facility where the 50% human, 25% tiger, 25% monkey hybrid was created!",
+    {
+      Michael: [
+        { label: "Download the hybrid's DNA logs", result: "Secured proof of the human-organ experiment.", note: "Michael downloaded the lab DNA logs." },
+        { label: "Smash the terminal", result: "Destroyed the computers—losing key intel." }
+      ],
+      Jonah: [
+        { label: "Stay serious & watch the rear hall", result: "Spotted movement early instead of joking around." },
+        { label: "Make a loud joke on the PA mic", result: "Echoed through the facility—drawing the hybrid closer!", note: "Jonah's PA joke alerted the hybrid." }
+      ],
+      Mickey: [
+        { label: "Guard the blast door with a pipe", result: "Held the choke point with Army discipline." },
+        { label: "Kick open a locked containment cell", result: "Sprang a security snare and twisted his ankle!" }
+      ],
+      Chase: [
+        { label: "Grab extra water canisters & flares", result: "Stocked up on the hybrid's exact weaknesses!", note: "Chase packed water & flares." },
+        { label: "Leave supplies behind to move fast", result: "Moved quickly but left empty-handed." }
+      ],
+      Mikayla: [
+        { label: "Sweep the dark corners silently", result: "Cleared the room using black-belt focus." },
+        { label: "Rush into the dark unguarded", result: "Nearly got ambushed from the ceiling." }
+      ],
+      Jayla: [
+        { label: "Decode the security keypad", result: "Used her book-smarts to unlock the escape tunnel!" },
+        { label: "Trust an unverified intercom voice", result: "Lured toward a trap—narrowly pulled back!" }
+      ],
+      Emma: [
+        { label: "Actually listen to Michael's plan", result: "Swallowed her pride and stuck with the group.", note: "Emma cooperated with the team." },
+        { label: "Walk off insisting she's fine alone", result: "Split off into the dark corridor alone!" }
+      ]
+    }, ch8);
+}
+
+// CHAPTER 8 (INCLUDES DON'T MOVE)
+function ch8() {
+  runGroupTurn("Chapter 8: Elephant Butte Tunnels",
+    "The hybrid hunts the group through the flooded drainage tunnels beneath Elephant Butte Lake!",
+    {
+      Michael: [{ label: "Map the high-ground exit", result: "Guided the group above the rising water." }],
+      Jonah: [{ label: "Toss a wrench to distract it", result: "Sent the hybrid chasing the wrong echo." }],
+      Mickey: [{ label: "Cover the rear quietly", result: "Kept his guard up without making a sound." }],
+      Chase: [{ label: "Splash mineral water across the floor", result: "Created a barrier that weakens its tiger instincts!" }],
+      Mikayla: [{ label: "Ready a silent rear-kick stance", result: "Prepared to strike if it turns its back." }],
+      Jayla: [{ label: "Spot the emergency ladder", result: "Found the climb out of the flooded tunnel." }],
+      Emma: [{ label: "Stay quiet behind Chase", result: "Held her tongue as footsteps closed in." }]
+    }, ch8DontMove);
+}
+
+function ch8DontMove() {
+  setScene("Chapter 8: Submerged Silence",
+    "<p>The hybrid drops into the tunnel inches away, sniffing the air above the water. Everyone must freeze!</p>",
+    `<button onclick="runAct2DontMove(4, 'Emma', ch9)">HOLD STILL (4 Seconds)</button>`);
+}
+
+function runAct2DontMove(sec, victim, nextFn) {
+  document.getElementById("choices").innerHTML = "";
+  let z = document.getElementById("dont-move-zone"), t = sec, failed = false;
+  z.style.display = "block"; z.innerText = `🤫 DON'T MOVE! (${t}s)`;
+  function fail() {
+    if (failed) return; failed = true; clean();
+    let target = alive[victim] ? victim : Object.keys(alive).find(k => alive[k]);
+    if (target) kill(target);
+    setScene("CAUGHT!", `<p>A sudden twitch triggered its tiger speed—${target || "someone"} didn't survive!</p>`, `<button onclick="${nextFn.name}()">Continue</button>`, "Failed Don't Move check.");
+  }
+  function clean() { stopTimer(); window.removeEventListener("mousemove", fail); window.removeEventListener("touchstart", fail); }
+  setTimeout(() => {
+    if (failed) return;
+    window.addEventListener("mousemove", fail); window.addEventListener("touchstart", fail);
+    timer = setInterval(() => {
+      if (--t > 0) z.innerText = `🤫 DON'T MOVE! (${t}s)`;
+      else { clean(); setScene("FROZEN IN FEAR", "<p>Not a single muscle moved—the hybrid climbs away into the dark!</p>", `<button onclick="${nextFn.name}()">Continue</button>`, "Passed Don't Move check."); }
+    }, 1000);
+  }, 600);
+}
+
+// CHAPTER 9
+function ch9() {
+  runGroupTurn("Chapter 9: The Last Stand at the Bathhouse",
+    "Back at the main Truth or Consequences bathhouse just before dawn, the hybrid corners the survivors!",
+    {
+      Michael: [{ label: "Coordinate the trap timing", result: "Lined everyone up for one synchronized strike." }],
+      Jonah: [{ label: "Bait its attention from the balcony", result: "Kept its eyes off the fighters below." }],
+      Mickey: [
+        { label: "Creep silently behind its back & strike", result: "Landed a devastating stealth punch while avoiding its jaws!" },
+        { label: "Charge straight at its teeth", result: "Got caught by its tiger bite force!", die: true }
+      ],
+      Chase: [
+        { label: "Drench it with hot-spring water", result: "Short-circuited its smarts and bite force!" },
+        { label: "Try to wrestle it directly", result: "Overpowered because he hates fighting!", die: true }
+      ],
+      Mikayla: [
+        { label: "Deliver a silent black-belt knockout kick", result: "Dropped the weakened hybrid instantly from behind!" },
+        { label: "Attack loudly from the front", result: "Triggered its tiger reflexes!", die: true }
+      ],
+      Jayla: [{ label: "Ignite the emergency flare", result: "Blinded its instincts with firelight!" }],
+      Emma: [
+        { label: "Hold the exit door open for everyone", result: "Proved she truly cares about the group!" },
+        { label: "Lock the door early to save herself", result: "Panicked and nearly trapped the others!" }
+      ]
+    }, ch10);
+}
+
+// CHAPTER 10 (FINALE)
+function ch10() {
+  runGroupTurn("Chapter 10: Sunrise — All Of Us",
+    "First light hits the New Mexico desert. The hybrid lunges one final time at the main exit—every survivor must make their final move!",
+    {
+      Michael: [{ label: "Hold the flare line until sunlight hits", result: "Guided the final escape strategy." }],
+      Jonah: [{ label: "Pull his brother Michael clear of debris", result: "Had Michael's back when it counted most." }],
+      Mickey: [{ label: "Shield the rear exit", result: "Stood tall until everyone cleared the door." }],
+      Chase: [{ label: "Help the injured across the threshold", result: "Refused to leave anyone behind." }],
+      Mikayla: [{ label: "Guard her sister Jayla to safety", result: "Kept her promise to protect Jayla." }],
+      Jayla: [{ label: "Sprint into the desert sunrise", result: "Reached open daylight!" }],
+      Emma: [{ label: "Run together with the group", result: "Made it out side-by-side with the others!" }]
+    }, () => runAct2DontMove(5, "Michael", final10Ending));
+}
+
+function final10Ending() {
+  let count = Object.values(alive).filter(Boolean).length;
+  let text = count === 7
+    ? "TRUE 10-CHAPTER VICTORY — ALL OF US SURVIVED! Every single member of the Core Seven walked out of Truth or Consequences into the New Mexico sunrise!"
+    : `${count} of 7 survived all 10 chapters in Truth or Consequences.`;
+  let secretBtn = count === 7 ? `<button style="background:#1b4332;" onclick="postCredits()">Watch Secret Post-Credits Scene</button>` : "";
+  setScene(`10-Chapter Finale: ${count}/7 Survived`, `<p>${text}</p>`, secretBtn + `<button onclick="location.reload()">Play Again</button>`);
+}
+
+// Hook seamlessly after Chapter 6 without editing story.js!
+const _origCh6 = ch6;
+ch6 = function() {
+  setScene("Chapter 6: Sunrise Over Truth or Consequences",
+    "<p>Dawn approaches—but the underground lab alarm just triggered! Do you end the story at Chapter 6 or push deeper into Chapters 7–10?</p>",
+    `<button onclick="ending(true)">Finish at Chapter 6 (Ignite Flare)</button>
+     <button style="background:#1d3557;" onclick="ch7()">Continue into Act II (Chapters 7–10: All 7 Playable!)</button>`);
+};
