@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>My Original Thriller</title>
+    <style>
+      body { background-color: #111; color: #eee; font-family: sans-serif; padding: 40px; max-width: 600px; margin: auto; }
+      button { background: #8b0000; color: white; border: none; padding: 12px 20px; margin: 8px 8px 0 0; cursor: pointer; font-size: 16px; border-radius: 5px; }
+      button:hover { background: #b22222; }
+      #butterfly { color: #88c0d0; font-style: italic; margin-top: 20px; }
+    </style>
+  </head>
+  <body>
+    <h1 id="scene-title">Chapter 1: The Locked Basement</h1>
+    <p id="story-text">You hear footsteps upstairs. There is a heavy flashlight on the table and an open window nearby.</p>
+    
+    <div id="choices">
+      <button onclick="grabFlashlight()">Grab the Flashlight</button>
+      <button onclick="climbWindow()">Climb Out the Window</button>
+    </div>
+
+    <p id="butterfly"></p>
+
+    <script>
+      // Memory flags (Your Butterfly Effects!)
+      let hasFlashlight = false;
+
+      function grabFlashlight() {
+        hasFlashlight = true;
+        document.getElementById("butterfly").innerText = "🦋 Butterfly Effect Updated: You took the flashlight.";
+        goToChapter2();
+      }
+
+      function climbWindow() {
+        hasFlashlight = false;
+        document.getElementById("butterfly").innerText = "🦋 Butterfly Effect Updated: You left empty-handed.";
+        goToChapter2();
+      }
+
+      function goToChapter2() {
+        document.getElementById("scene-title").innerText = "Chapter 2: The Dark Woods";
+        document.getElementById("story-text").innerText = "You run into the pitch-black trees, but something is blocking the path ahead.";
+        document.getElementById("choices").innerHTML = `
+          <button onclick="checkPath()">Look Closer</button>
+        `;
+      }
+
+      function checkPath() {
+        if (hasFlashlight) {
+          document.getElementById("story-text").innerText = "SURVIVED: Your flashlight reveals a hidden bear trap just in time!";
+        } else {
+          document.getElementById("story-text").innerText = "TRAPPED: In the pitch dark, you step right into a hidden bear trap!";
+        }
+        document.getElementById("choices").innerHTML = `<button onclick="location.reload()">Play Again</button>`;
+      }
+    </script>
+  </body>
+</html>
