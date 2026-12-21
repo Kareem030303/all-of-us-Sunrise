@@ -1,0 +1,56 @@
+// --- UNLOCKABLE TROPHIES (SAVES PERMANENTLY IN BROWSER) ---
+const TROPHY_LIST = {
+  all7: { name: "🏆 All Of Us", desc: "All 7 Core Characters survived until sunrise!" },
+  zero7: { name: "💀 Truth Without Consequences", desc: "0/7 survived — Total desert wipeout." },
+  iceVeins: { name: "🧊 Statue of Limitations", desc: "Passed a Don't Move challenge without flinching." },
+  silentStrike: { name: "🥋 Strike First, Strike Silent", desc: "Used water or a silent rear strike against the hybrid." },
+  butterfly3: { name: "🦋 Chaos Theory", desc: "Triggered 3+ Butterfly Effects in one run." },
+  postCredits: { name: "🎬 After Midnight", desc: "Unlocked the Secret Post-Credits Scene." }
+};
+
+let unlocked = JSON.parse(localStorage.getItem("aou_trophies") || "{}");
+
+// Pop-up Toast Banner
+const toast = document.createElement("div");
+toast.style.cssText = "position:fixed;top:20px;right:20px;background:#1b263b;color:#fff;border:2px solid #ffb703;padding:12px 18px;border-radius:8px;font-weight:bold;display:none;z-index:999;box-shadow:0 4px 15px rgba(0,0,0,0.7);";
+document.body.appendChild(toast);
+
+function unlockTrophy(id) {
+  if (unlocked[id] || !TROPHY_LIST[id]) return;
+  unlocked[id] = true;
+  localStorage.setItem("aou_trophies", JSON.stringify(unlocked));
+  toast.innerHTML = `<div style="color:#ffb703;font-size:12px;">TROPHY UNLOCKED!</div><div>${TROPHY_LIST[id].name}</div><div style="font-size:12px;color:#ccc;font-weight:normal;">${TROPHY_LIST[id].desc}</div>`;
+  toast.style.display = "block";
+  if (typeof playTone === "function") { playTone(523, "triangle", 0.15, 0.25); setTimeout(() => playTone(659, "triangle", 0.3, 0.25), 140); }
+  renderTrophyCase();
+  setTimeout(() => { toast.style.display = "none"; }, 4000);
+}
+
+// Trophy Case Box at Bottom
+const trophyBox = document.createElement("div");
+trophyBox.style.cssText = "margin-top:15px;padding:15px;background:#141414;border:1px solid #2b2b2b;border-radius:8px;";
+document.body.appendChild(trophyBox);
+
+function renderTrophyCase() {
+  let count = Object.keys(unlocked).length;
+  let items = Object.keys(TROPHY_LIST).map(id => {
+    let got = unlocked[id];
+    return `<div style="margin:6px 0;color:${got ? "#ffb703" : "#555"};font-size:13px;">
+      ${got ? TROPHY_LIST[id].name : "🔒 Locked Trophy"} — <span style="color:${got ? "#ccc" : "#444"};">${got ? TROPHY_LIST[id].desc : "Keep playing to unlock"}</span>
+    </div>`;
+  }).join("");
+  trophyBox.innerHTML = `<div style="color:#888;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Trophy Case (${count}/${Object.keys(TROPHY_LIST).length})</div>${items}`;
+}
+renderTrophyCase();
+
+// Auto-Detect Trophies From Existing Game Events
+const _trophyHookScene = setScene;
+setScene = function(title, text, btns, note = "") {
+  if (note.includes("Passed") && note.includes("Don't Move")) unlockTrophy("iceVeins");
+  if (note.includes("water") || note.includes("Silent rear")) unlockTrophy("silentStrike");
+  if (typeof butterflyLog !== "undefined" && butterflyLog.length >= 3) unlockTrophy("butterfly3");
+  if (title.includes("7/7 Survived")) unlockTrophy("all7");
+  if (title.includes("0/7")) unlockTrophy("zero7");
+  if (title.startsWith("POST-CREDITS:")) unlockTrophy("postCredits");
+  _trophyHookScene(title, text, btns, note);
+};
