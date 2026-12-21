@@ -132,3 +132,37 @@ setScene = function(title, text, btns, note = "") {
   }
   originalSetScene(title, text, btns, note);
 };
+// --- ADD-ON: BUILT-IN HORROR AUDIO (NO MP3s OR ERASING NEEDED) ---
+let audioCtx = null;
+
+function playTone(freq, type, duration, vol = 0.2) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {}
+}
+
+// Jumpscare sting whenever a character dies
+const originalKill = kill;
+kill = function(name) {
+  playTone(110, "sawtooth", 0.7, 0.35);
+  setTimeout(() => playTone(75, "square", 0.6, 0.3), 80);
+  originalKill(name);
+};
+
+// Button click sound + heartbeat pulse during QTEs & Don't Move
+document.addEventListener("click", (e) => {
+  if (e.target.tagName === "BUTTON") playTone(220, "sine", 0.08, 0.12);
+});
+setInterval(() => {
+  if (timer) {
+    playTone(65, "sine", 0.15, 0.3);
+    setTimeout(() => playTone(55, "sine", 0.2, 0.25), 160);
+  }
+}, 900);
